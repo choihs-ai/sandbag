@@ -103,6 +103,35 @@
     return Math.round(Math.min(m.max, Math.max(m.min, p)));
   }
 
+  /*
+   * 정시
+   *  - 대학 입결은 국어·수학·탐구 백분위 평균(70%컷)으로 비교한다.
+   *  - 내 점수 = 계열별 가중 평균(인문 국40 수30 탐30, 자연·의약 국30 수40 탐30, 교대 1/3씩) - 영어 감점
+   *  - 영어 감점은 상위권 대학일수록 크게 잡는다.
+   *  - 70%컷과 같으면 약 60%, 백분위 1.8점 차이가 표준편차 하나.
+   */
+  var PCT_CUT9 = [96, 89, 77, 60, 40, 23, 11, 4];
+  function gradeFromPercentile(p) {
+    for (var i = 0; i < PCT_CUT9.length; i++) if (p >= PCT_CUT9[i]) return i + 1;
+    return 9;
+  }
+  var ENGLISH_PENALTY = [0, 1.2, 3.0, 5.0, 7.5, 10, 13, 16, 19];
+  var WEIGHTS = { h: [0.4, 0.3, 0.3], s: [0.3, 0.4, 0.3], a: [1 / 3, 1 / 3, 1 / 3] };
+
+  function suneungScore(sc, track, cutPct) {
+    var w = WEIGHTS[track] || WEIGHTS.h;
+    var tam = (sc.t1 + sc.t2) / 2;
+    var raw = w[0] * sc.kor + w[1] * sc.math + w[2] * tam;
+    var level = cutPct == null ? 0.8 : Math.min(1, Math.max(0.5, (cutPct - 60) / 35));
+    var pen = ENGLISH_PENALTY[Math.min(9, Math.max(1, sc.eng)) - 1] * level;
+    return raw - pen;
+  }
+
+  function chanceJeongsi(score, cutPct) {
+    var p = phi((score - cutPct) / 1.8 + 0.25) * 100;
+    return Math.round(Math.min(99, Math.max(1, p)));
+  }
+
   function band(p) {
     if (p >= 80) return 'safe';
     if (p >= 60) return 'fit';
@@ -121,6 +150,9 @@
     convert: convert,
     topPercent: topPercent,
     chance: chance,
+    chanceJeongsi: chanceJeongsi,
+    suneungScore: suneungScore,
+    gradeFromPercentile: gradeFromPercentile,
     band: band
   };
 })(typeof window !== 'undefined' ? window : globalThis);
