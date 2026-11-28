@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>내신 합격지도</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* 레이아웃: 왼쪽에 내 성적 입력 패널을 고정하고 오른쪽에 학과 목록. 성적통지표처럼 칸과 줄로 정리한다. */
+:root {
+  --bg: #F2F4F7;
+  --surface: #FFFFFF;
+  --surface-2: #EBEFF5;
+  --ink: #152030;
+  --muted: #586377;
+  --line: #D9DFE8;
+  --accent: #2A3E85;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E3E9F7;
+  --safe: #1B7649; --safe-soft: #DFF1E6;
+  --fit: #1E6A8E; --fit-soft: #DDEDF5;
+  --reach: #9C6110; --reach-soft: #F6EBD8;
+  --risk: #AF3A36; --risk-soft: #F5E1E0;
+  --font-ui: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --font-num: "Space Grotesk", "IBM Plex Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --radius: 10px;
+  --header-h: 60px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E131B; --surface: #151B26; --surface-2: #1C2430; --ink: #E4E8EF; --muted: #97A1B3;
+    --line: #283142; --accent: #95A9F0; --accent-ink: #0E131B; --accent-soft: #212B45;
+    --safe: #55C48E; --safe-soft: #142C20; --fit: #5DB3DA; --fit-soft: #122934;
+    --reach: #E2AD52; --reach-soft: #30250F; --risk: #F07D75; --risk-soft: #371A19;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E131B; --surface: #151B26; --surface-2: #1C2430; --ink: #E4E8EF; --muted: #97A1B3;
+  --line: #283142; --accent: #95A9F0; --accent-ink: #0E131B; --accent-soft: #212B45;
+  --safe: #55C48E; --safe-soft: #142C20; --fit: #5DB3DA; --fit-soft: #122934;
+  --reach: #E2AD52; --reach-soft: #30250F; --risk: #F07D75; --risk-soft: #371A19;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--surface);
+}
+h1, h2, h3 { margin: 0; line-height: 1.3; text-wrap: balance; }
+a { color: var(--accent); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* 상단 */
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.top-inner { display: flex; align-items: center; gap: 20px; min-height: var(--header-h); flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -0.01em; white-space: nowrap; }
+.brand svg { color: var(--accent); flex: none; }
+.brand-badge {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--accent);
+  background: var(--accent-soft); padding: 2px 8px; border-radius: 999px;
+}
+.tabs { display: flex; gap: 4px; margin-left: auto; }
+.tabs a {
+  text-decoration: none; color: var(--muted); font-weight: 600; font-size: 14px;
+  padding: 18px 12px 16px; border-bottom: 2px solid transparent; white-space: nowrap;
+}
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* 본문 구성 */
+.page { padding-block: 24px 48px; }
+.layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: start; }
+.layout.single { grid-template-columns: minmax(0, 1fr); }
+.panel {
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--header-h) + 16px);
+  max-height: calc(100vh - var(--header-h) - 32px); overflow: auto;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.card h2 { font-size: 16px; }
+.card h3 { font-size: 14px; }
+.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+.hint { font-size: 12.5px; color: var(--muted); margin: 0; }
+
+/* 세그먼트 버튼 */
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface-2); border-radius: 8px; padding: 3px; gap: 3px; }
+.seg button {
+  border: 0; background: transparent; padding: 7px 8px; border-radius: 6px; cursor: pointer;
+  font-size: 13px; font-weight: 600; color: var(--muted);
+}
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+
+/* 성적 입력 */
+.grade-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gfield { display: flex; flex-direction: column; gap: 4px; }
+.gfield span { font-size: 12px; color: var(--muted); font-weight: 500; }
+.gfield input {
+  width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 8px;
+  padding: 8px 8px; font-family: var(--font-num); font-variant-numeric: tabular-nums;
+  font-size: 22px; font-weight: 600; text-align: center;
+}
+.gfield input[aria-invalid="true"] { border-color: var(--risk); color: var(--risk); }
+.conv-line { margin: 0; font-size: 13px; color: var(--muted); background: var(--surface-2); border-radius: 8px; padding: 8px 10px; }
+.conv-line b { color: var(--ink); font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; }
+.example-note { margin: 0; font-size: 12.5px; color: var(--reach); }
+.btn {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 9px 12px;
+  font-weight: 600; font-size: 14px; cursor: pointer; text-align: center;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { color: var(--accent-ink); filter: brightness(1.08); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.opt-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 8px; }
+.opt-row > span { font-size: 13px; font-weight: 600; }
+.opt-row small { display: block; font-weight: 400; color: var(--muted); font-size: 11.5px; line-height: 1.3; }
+select.field {
+  width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 10px; font-size: 14px;
+}
+
+/* 결과 */
+.view-head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
+.view-head h1 { font-size: 26px; letter-spacing: -0.02em; }
+.view-head p { margin: 0; color: var(--muted); max-width: 64ch; }
+
+.bands { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.band-btn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+  border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius);
+  padding: 10px 12px; cursor: pointer; position: relative;
+}
+.band-btn .b-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.band-btn .b-name::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.band-btn .b-range { font-size: 11.5px; color: var(--muted); }
+.band-btn .b-count { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 600; line-height: 1.1; }
+.band-btn .b-count small { font-family: var(--font-ui); font-size: 12px; color: var(--muted); font-weight: 500; margin-left: 2px; }
+.band-btn[aria-pressed="true"] { border-color: var(--c); background: var(--c-soft); }
+.band-btn[aria-pressed="false"] .b-count { color: var(--muted); }
+.band-btn[aria-pressed="false"] .b-name::before { background: var(--line); }
+.band-safe { --c: var(--safe); --c-soft: var(--safe-soft); }
+.band-fit { --c: var(--fit); --c-soft: var(--fit-soft); }
+.band-reach { --c: var(--reach); --c-soft: var(--reach-soft); }
+.band-risk { --c: var(--risk); --c-soft: var(--risk-soft); }
+
+.filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.f-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.f-row input[type="search"] {
+  flex: 1 1 220px; min-width: 0; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 10px; font-size: 14px;
+}
+.f-row .seg { flex: 0 0 auto; min-width: 220px; }
+.f-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.result-meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 6px 2px 8px; }
+.result-meta b { color: var(--ink); font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+.list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.row, .list-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) 96px 104px minmax(150px, 210px) 58px;
+  grid-template-areas: "main cut me chance band"; gap: 14px; align-items: center; padding: 12px 16px;
+}
+.list-head { font-size: 11.5px; color: var(--muted); font-weight: 600; letter-spacing: 0.03em; padding-block: 8px; }
+.list-head .h-main { grid-area: main; }
+.row { border-top: 1px solid var(--line); }
+.r-main { grid-area: main; min-width: 0; }
+.r-uni { font-weight: 700; font-size: 15px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.r-uni small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.r-dept { font-size: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tag { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; line-height: 18px; }
+.r-cut { grid-area: cut; }
+.r-me { grid-area: me; }
+.r-cut, .r-me { display: flex; flex-direction: column; }
+.r-cut .lbl, .r-me .lbl { display: none; font-size: 11px; color: var(--muted); }
+.r-cut b, .r-me b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 600; }
+.r-me small, .r-cut small { font-size: 11.5px; color: var(--muted); }
+.r-chance { grid-area: chance; display: flex; align-items: center; gap: 10px; }
+.bar { position: relative; flex: 1; height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.bar i { position: absolute; inset: 0 auto 0 0; background: var(--c); border-radius: 4px; }
+.bar .tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--bg); opacity: 0.9; }
+.pct { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 700; color: var(--c); min-width: 3.2ch; text-align: right; }
+.pct small { font-size: 12px; font-weight: 600; }
+.r-band { grid-area: band; justify-self: end; }
+.chip { display: inline-block; font-size: 12px; font-weight: 700; color: var(--c); background: var(--c-soft); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+
+.more { display: flex; justify-content: center; margin-top: 14px; }
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); padding: 28px 18px; text-align: center; color: var(--muted); }
+
+/* 등급 변환 */
+.convert { display: flex; flex-direction: column; gap: 20px; }
+.conv-io { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 16px; align-items: end; }
+.conv-io label { display: flex; flex-direction: column; gap: 6px; }
+.conv-io label > span { font-size: 13px; font-weight: 600; color: var(--muted); }
+.conv-io input {
+  width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius);
+  padding: 12px 14px; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 40px; font-weight: 600; line-height: 1.1;
+}
+.conv-io input[aria-invalid="true"] { border-color: var(--risk); color: var(--risk); }
+.conv-arrow { font-size: 24px; color: var(--muted); padding-bottom: 18px; }
+.conv-rank { font-size: 14px; color: var(--muted); margin: 0; }
+.conv-rank b { color: var(--ink); }
+
+.strip { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; padding-top: 30px; }
+.strip-labels { display: grid; grid-template-rows: 18px 40px 40px 18px; row-gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.strip-labels span { display: flex; align-items: center; }
+.strip-labels span:nth-child(1) { grid-row: 2; }
+.strip-labels span:nth-child(2) { grid-row: 3; }
+.strip-track { position: relative; display: grid; grid-template-rows: 18px 40px 40px 18px; row-gap: 6px; }
+.axis { position: relative; font-size: 11px; color: var(--muted); font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.axis span { position: absolute; transform: translateX(-50%); top: 0; }
+.sbar { display: flex; border-radius: 6px; overflow: hidden; gap: 2px; }
+.sbar div {
+  flex: none; display: flex; align-items: center; justify-content: center;
+  background: var(--surface-2); font-family: var(--font-num); font-weight: 600; font-size: 14px; color: var(--muted);
+}
+.sbar div.on { background: var(--accent); color: var(--accent-ink); }
+.marker { position: absolute; top: 18px; bottom: 18px; width: 0; border-left: 2px solid var(--ink); pointer-events: none; }
+.marker span {
+  position: absolute; bottom: calc(100% + 26px); left: 0; transform: translateX(-50%);
+  background: var(--ink); color: var(--bg); font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 4px; white-space: nowrap;
+}
+
+.ctable { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 6px; }
+.ctable li {
+  display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 6px; background: var(--surface-2);
+  font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 14px;
+}
+.ctable li b { font-weight: 600; }
+.ctable li span { color: var(--muted); }
+.ctable li.on { background: var(--accent); color: var(--accent-ink); }
+.ctable li.on span { color: var(--accent-ink); }
+.prose { max-width: 68ch; display: flex; flex-direction: column; gap: 10px; }
+.prose p { margin: 0; }
+
+/* 하단 설명 */
+.notes { border-top: 1px solid var(--line); padding-block: 28px 40px; color: var(--muted); font-size: 13.5px; }
+.notes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.notes h2 { font-size: 13px; color: var(--ink); margin-bottom: 6px; }
+.notes p { margin: 0 0 6px; }
+
+/* 과목별 계산 */
+dialog {
+  border: 0; padding: 0; border-radius: 14px; background: var(--surface); color: var(--ink);
+  width: min(900px, calc(100vw - 24px)); max-height: calc(100vh - 48px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+dialog::backdrop { background: rgba(10, 16, 28, 0.55); }
+.calc { display: flex; flex-direction: column; max-height: calc(100vh - 48px); }
+.calc-head, .calc-foot { padding: 16px 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.calc-head { border-bottom: 1px solid var(--line); justify-content: space-between; }
+.calc-head h2 { font-size: 17px; }
+.calc-body { overflow: auto; padding: 0 18px; }
+.calc-foot { border-top: 1px solid var(--line); justify-content: space-between; }
+.calc table { width: 100%; border-collapse: collapse; min-width: 620px; font-size: 14px; }
+.calc th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 10px 6px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); }
+.calc td { padding: 6px; border-bottom: 1px solid var(--line); }
+.calc td input, .calc td select { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 6px 8px; font-size: 14px; }
+.calc td.del { width: 40px; }
+.icon-btn { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 6px 8px; border-radius: 6px; }
+.icon-btn:hover { color: var(--risk); background: var(--risk-soft); }
+.calc-sum { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.calc-sum b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 18px; color: var(--ink); margin-left: 4px; }
+.calc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .panel { position: static; max-height: none; overflow: visible; }
+  .notes-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+@media (max-width: 680px) {
+  .top-inner { gap: 0; }
+  .brand { padding-top: 12px; }
+  .tabs { margin-left: 0; width: 100%; }
+  .tabs a { flex: 1; text-align: center; padding: 12px 4px 10px; }
+  .bands { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .f-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .f-row .seg { flex: 1 1 100%; }
+  .list-head { display: none; }
+  .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-areas: "main main band" "cut me me" "chance chance chance"; row-gap: 8px; }
+  .r-cut .lbl, .r-me .lbl { display: block; }
+  .list-body .row:first-child { border-top: 0; }
+  .view-head h1 { font-size: 22px; }
+  .conv-io { grid-template-columns: minmax(0, 1fr); }
+  .conv-arrow { display: none; }
+  .conv-io input { font-size: 32px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar i { transition: width 0.25s ease; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="1" y="17" width="3.6" height="6" rx="1" fill="currentColor" opacity="0.45"></rect>
+        <rect x="5.6" y="9" width="3.6" height="14" rx="1" fill="currentColor" opacity="0.7"></rect>
+        <rect x="10.2" y="3" width="3.6" height="20" rx="1" fill="currentColor"></rect>
+        <rect x="14.8" y="9" width="3.6" height="14" rx="1" fill="currentColor" opacity="0.7"></rect>
+        <rect x="19.4" y="17" width="3.6" height="6" rx="1" fill="currentColor" opacity="0.45"></rect>
+      </svg>
+      내신 합격지도
+      <span class="brand-badge">5등급제 기준</span>
+    </div>
+    <nav class="tabs" aria-label="화면 선택">
+      <a href="#gyogwa" data-view="gyogwa">학생부교과</a>
+      <a href="#hakjong" data-view="hakjong">학생부종합</a>
+      <a href="#convert" data-view="convert">등급 변환</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page">
+  <div class="view-head" id="viewHead">
+    <span class="eyebrow" id="viewEyebrow">수시 · 학생부교과전형</span>
+    <h1 id="viewTitle">교과로 갈 수 있는 학과</h1>
+    <p id="viewDesc"></p>
+  </div>
+  <div class="layout" id="layout">
+  <aside class="panel" id="panel">
+    <section class="card" aria-labelledby="myGradeTitle">
+      <h2 id="myGradeTitle">내 성적</h2>
+      <div class="seg" id="scaleSeg" role="group" aria-label="입력 등급제">
+        <button type="button" data-scale="5" aria-pressed="true">5등급제로 입력</button>
+        <button type="button" data-scale="9" aria-pressed="false">9등급제로 입력</button>
+      </div>
+      <div class="grade-fields">
+        <label class="gfield"><span>전과목</span><input id="gAll" type="text" inputmode="decimal" autocomplete="off"></label>
+        <label class="gfield"><span>국영수사</span><input id="gHum" type="text" inputmode="decimal" autocomplete="off"></label>
+        <label class="gfield"><span>국영수과</span><input id="gSci" type="text" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <p class="hint" id="rangeHint">평균 등급을 1.00~5.00 사이로 넣으세요. 국영수사·국영수과를 비워 두면 전과목 값을 씁니다.</p>
+      <p class="conv-line" id="convLine"></p>
+      <button type="button" class="btn" id="openCalc">과목별 성적으로 평균 계산하기</button>
+      <p class="example-note" id="exampleNote">지금 들어 있는 성적은 예시입니다. 내 성적으로 바꿔 보세요.</p>
+    </section>
+
+    <section class="card" data-for="gyogwa" aria-labelledby="gyoOptTitle">
+      <h3 id="gyoOptTitle">교과 반영 과목</h3>
+      <div class="seg" id="reflectSeg" role="group" aria-label="교과 반영 과목">
+        <button type="button" data-reflect="track" aria-pressed="true">계열별</button>
+        <button type="button" data-reflect="all" aria-pressed="false">전과목</button>
+      </div>
+      <p class="hint" id="reflectHint">인문사회·교육 학과는 국영수사, 자연공학·의약 학과는 국영수과 평균으로 비교합니다. 초등교육과는 전과목입니다.</p>
+    </section>
+
+    <section class="card" data-for="hakjong" aria-labelledby="hakOptTitle" hidden>
+      <h3 id="hakOptTitle">학생부 평가 (내가 판단)</h3>
+      <div class="opt-row"><span>학업역량<small>세특, 성적 추이</small></span>
+        <div class="seg" data-hak="acad" role="group" aria-label="학업역량">
+          <button type="button" data-v="상" aria-pressed="false">상</button>
+          <button type="button" data-v="중" aria-pressed="true">중</button>
+          <button type="button" data-v="하" aria-pressed="false">하</button>
+        </div>
+      </div>
+      <div class="opt-row"><span>진로역량<small>전공 관련 활동</small></span>
+        <div class="seg" data-hak="career" role="group" aria-label="진로역량">
+          <button type="button" data-v="상" aria-pressed="false">상</button>
+          <button type="button" data-v="중" aria-pressed="true">중</button>
+          <button type="button" data-v="하" aria-pressed="false">하</button>
+        </div>
+      </div>
+      <div class="opt-row"><span>공동체역량<small>협업, 리더십</small></span>
+        <div class="seg" data-hak="comm" role="group" aria-label="공동체역량">
+          <button type="button" data-v="상" aria-pressed="false">상</button>
+          <button type="button" data-v="중" aria-pressed="true">중</button>
+          <button type="button" data-v="하" aria-pressed="false">하</button>
+        </div>
+      </div>
+      <label class="opt-row" for="interest"><span>관심 계열</span>
+        <select class="field" id="interest">
+          <option value="any">정하지 않음</option>
+          <option value="인문사회">인문사회</option>
+          <option value="자연공학">자연공학</option>
+          <option value="의약">의약</option>
+          <option value="교육">교육</option>
+        </select>
+      </label>
+      <p class="hint">학종은 전과목 평균을 기준으로 하고 위 평가를 더해 계산합니다. 관심 계열을 고르면 다른 계열 학과는 진로역량을 '하'로 봅니다.</p>
+    </section>
+  </aside>
+
+  <section id="viewList" aria-live="polite">
+    <div class="bands" id="bands">
+      <button type="button" class="band-btn band-safe" data-band="safe" aria-pressed="true"><span class="b-name">안정</span><span class="b-count num">0</span><span class="b-range">가능성 80% 이상</span></button>
+      <button type="button" class="band-btn band-fit" data-band="fit" aria-pressed="true"><span class="b-name">적정</span><span class="b-count num">0</span><span class="b-range">60~79%</span></button>
+      <button type="button" class="band-btn band-reach" data-band="reach" aria-pressed="true"><span class="b-name">소신</span><span class="b-count num">0</span><span class="b-range">35~59%</span></button>
+      <button type="button" class="band-btn band-risk" data-band="risk" aria-pressed="false"><span class="b-name">상향</span><span class="b-count num">0</span><span class="b-range">35% 미만</span></button>
+    </div>
+
+    <div class="filters">
+      <div class="f-row">
+        <input type="search" id="q" placeholder="대학이나 학과 이름 검색" aria-label="대학이나 학과 이름 검색">
+        <div class="seg" id="showSeg" role="group" aria-label="합격선 표시 등급제">
+          <button type="button" data-show="5" aria-pressed="true">5등급으로 보기</button>
+          <button type="button" data-show="9" aria-pressed="false">9등급 환산</button>
+        </div>
+      </div>
+      <div class="f-grid">
+        <select class="field" id="fGroup" aria-label="지역"><option value="">전체 지역</option></select>
+        <select class="field" id="fField" aria-label="계열"><option value="">전체 계열</option></select>
+        <select class="field" id="fType" aria-label="설립 구분"><option value="">국립·사립 전체</option></select>
+        <select class="field" id="fSort" aria-label="정렬">
+          <option value="cut">합격선 높은 순</option>
+          <option value="chance">가능성 높은 순</option>
+          <option value="chanceAsc">가능성 낮은 순</option>
+          <option value="name">대학 이름순</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="result-meta">
+      <span id="resultCount"></span>
+      <span id="resultBasis"></span>
+    </div>
+
+    <div id="listWrap">
+      <div class="list" aria-label="학과별 합격 가능성">
+        <div class="list-head">
+          <span class="h-main">대학 · 학과</span>
+          <span id="headCut">예상 합격선</span>
+          <span>내 성적</span>
+          <span>합격 가능성</span>
+          <span style="justify-self:end">구분</span>
+        </div>
+        <ol class="list-body" id="list" style="list-style:none;margin:0;padding:0"></ol>
+      </div>
+      <div class="more"><button type="button" class="btn" id="moreBtn">50개 더 보기</button></div>
+    </div>
+    <p class="empty" id="empty" hidden></p>
+  </section>
+
+  <section id="viewConvert" class="convert" hidden>
+    <div class="card">
+      <div class="conv-io">
+        <label for="c5"><span>5등급제 평균</span><input id="c5" type="text" inputmode="decimal" autocomplete="off"></label>
+        <span class="conv-arrow" aria-hidden="true">⇄</span>
+        <label for="c9"><span>9등급제 평균 (환산)</span><input id="c9" type="text" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <p class="conv-rank" id="convRank"></p>
+      <div class="strip" aria-hidden="true">
+        <div class="strip-labels"><span>9등급제</span><span>5등급제</span></div>
+        <div class="strip-track">
+          <div class="axis" id="axis9"></div>
+          <div class="sbar" id="sbar9"></div>
+          <div class="sbar" id="sbar5"></div>
+          <div class="axis" id="axis5"></div>
+          <div class="marker" id="marker"><span id="markerLabel"></span></div>
+        </div>
+      </div>
+      <p class="hint">막대는 등급별 인원 비율입니다. 9등급제는 4·7·12·17·20·17·12·7·4%, 5등급제는 10·24·32·24·10%이고 숫자는 누적 비율입니다.</p>
+    </div>
+
+    <div class="card">
+      <h2>환산표 (5등급제 → 9등급제)</h2>
+      <ol class="ctable" id="ctable"></ol>
+    </div>
+
+    <div class="card prose">
+      <h2>어떻게 환산하나요</h2>
+      <p>평균 등급은 과목마다 받은 등급의 평균이라서 등급 경계만 맞대어 바꾸면 끝부분이 어긋납니다. 예를 들어 5등급제 1등급(상위 10%) 안에는 9등급제 1등급과 2등급이 함께 들어 있습니다.</p>
+      <p>그래서 학생마다 전체에서의 실력 위치가 있고, 과목별 성적은 그 위치 근처에서 조금씩 오르내린다고 봅니다. 같은 위치의 학생이 5등급제에서 받을 평균과 9등급제에서 받을 평균을 계산해 서로 짝지은 것이 이 표입니다.</p>
+      <p>정해진 공식이 없는 추정이라 대학이 실제로 쓰는 환산과는 다를 수 있습니다. 대학별 반영 방법은 모집요강을 확인하세요.</p>
+    </div>
+  </section>
+  </div>
+</main>
+
+<footer class="notes">
+  <div class="wrap notes-grid">
+    <div>
+      <h2>합격선 숫자는 추정치입니다</h2>
+      <p>5등급제로 치른 입시 결과는 2028학년도부터 나옵니다. 여기 합격선은 대학별 최근 입결 수준(9등급제 70%컷)을 바탕으로 학과별 차이를 더해 만든 추정치이고, 실제 발표 자료를 옮긴 것이 아닙니다.</p>
+      <p>정확한 입결은 <a href="https://www.adiga.kr" target="_blank" rel="noopener">대학어디가</a>와 각 대학 입학처 자료에서 확인하세요.</p>
+    </div>
+    <div>
+      <h2>가능성 계산 방법</h2>
+      <p>내 성적과 학과 합격선을 같은 기준으로 바꾼 뒤 그 차이로 가능성을 냅니다. 합격선과 성적이 같으면 교과는 약 60%, 학종은 약 56%입니다.</p>
+      <p>교과는 0.1등급 차이에도 크게 움직이고, 학종은 서류 평가가 섞여 완만하게 움직입니다. 학종 가능성은 95%를 넘지 않게 했습니다.</p>
+    </div>
+    <div>
+      <h2>반영하지 않은 것</h2>
+      <p>수능 최저학력기준, 면접, 지역인재 전형, 진로선택 성취도, 학년별 반영 비율은 넣지 않았습니다. 학과 이름은 대학마다 다른 명칭을 대표 이름으로 묶었습니다.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog id="calcDialog" aria-labelledby="calcTitle">
+  <div class="calc">
+    <div class="calc-head">
+      <h2 id="calcTitle">과목별 성적으로 평균 계산</h2>
+      <div class="seg" id="calcScaleSeg" role="group" aria-label="표의 등급제" style="min-width:200px">
+        <button type="button" data-scale="5" aria-pressed="true">5등급제</button>
+        <button type="button" data-scale="9" aria-pressed="false">9등급제</button>
+      </div>
+    </div>
+    <div class="calc-body">
+      <table>
+        <thead>
+          <tr><th style="width:92px">학기</th><th style="width:104px">교과</th><th>과목</th><th style="width:84px">학점</th><th style="width:90px">등급</th><th></th></tr>
+        </thead>
+        <tbody id="calcRows"></tbody>
+      </table>
+    </div>
+    <div class="calc-foot">
+      <div class="calc-sum" id="calcSum"></div>
+      <div class="calc-actions">
+        <button type="button" class="btn" id="calcAdd">과목 추가</button>
+        <button type="button" class="btn" id="calcSample">예시로 채우기</button>
+        <button type="button" class="btn" id="calcClear">모두 지우기</button>
+        <button type="button" class="btn" id="calcClose">닫기</button>
+        <button type="button" class="btn primary" id="calcApply">이 평균 쓰기</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script src="model.js"></script>
+<script src="data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var M = window.GradeModel;
+  var D = window.AdmissionData;
+  var KINDS = ['gyogwa', 'hakjong'];
+  var BAND_LABEL = { safe: '안정', fit: '적정', reach: '소신', risk: '상향' };
+  var KEY_LABEL = { all: '전과목', hum: '국영수사', sci: '국영수과' };
+  var HAK_ADJ = {
+    acad: { '상': -0.12, '중': 0, '하': 0.15 },
+    career: { '상': -0.10, '중': 0, '하': 0.12 },
+    comm: { '상': -0.04, '중': 0, '하': 0.06 }
+  };
+  var PAGE = 50;
+  var STORE_KEY = 'naesin-map-v1';
+
+  // 합격선을 잠재 위치와 5등급제 값으로 미리 바꿔 둔다
+  D.departments.forEach(function (d) {
+    d.z = {}; d.cut5 = {};
+    KINDS.forEach(function (k) {
+      var c = d.cut9[k];
+      if (c == null) return;
+      d.z[k] = M.toZ(c, 9);
+      d.cut5[k] = M.fromZ(d.z[k], 5);
+    });
+  });
+
+  var SAMPLE_ROWS = [
+    ['1-1', '국어', '공통국어1', 4, 2], ['1-1', '수학', '공통수학1', 4, 1], ['1-1', '영어', '공통영어1', 4, 2],
+    ['1-1', '사회', '한국사1', 3, 1], ['1-1', '사회', '통합사회1', 4, 2], ['1-1', '과학', '통합과학1', 4, 2],
+    ['1-2', '국어', '공통국어2', 4, 2], ['1-2', '수학', '공통수학2', 4, 2], ['1-2', '영어', '공통영어2', 4, 1],
+    ['1-2', '사회', '한국사2', 3, 2], ['1-2', '사회', '통합사회2', 4, 1], ['1-2', '과학', '통합과학2', 4, 3],
+    ['2-1', '국어', '문학', 4, 2], ['2-1', '수학', '대수', 4, 2], ['2-1', '영어', '영어Ⅰ', 4, 2],
+    ['2-1', '사회', '사회와 문화', 3, 1], ['2-1', '과학', '물리학', 3, 3], ['2-1', '과학', '생명과학', 3, 2]
+  ].map(function (r) { return { sem: r[0], grp: r[1], name: r[2], cr: r[3], gr: r[4] }; });
+
+  var state = {
+    view: 'gyogwa',
+    scale: 5,
+    grades: { all: '1.84', hum: '1.66', sci: '1.98' },
+    edited: false,
+    reflect: 'track',
+    hak: { acad: '중', career: '중', comm: '중', interest: 'any' },
+    filter: { q: '', group: '', field: '', type: '', sort: 'cut', show: 5, bands: { safe: true, fit: true, reach: true, risk: false } },
+    shown: PAGE,
+    calcScale: 5,
+    rows: SAMPLE_ROWS.map(function (r) { return Object.assign({}, r); })
+  };
+
+  // 저장된 값 불러오기 (없거나 막혀 있으면 예시로 시작)
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (saved && typeof saved === 'object') {
+      ['scale', 'edited', 'reflect', 'calcScale'].forEach(function (k) { if (saved[k] != null) state[k] = saved[k]; });
+      if (saved.grades) state.grades = Object.assign(state.grades, saved.grades);
+      if (saved.hak) state.hak = Object.assign(state.hak, saved.hak);
+      if (saved.filter) {
+        state.filter = Object.assign(state.filter, saved.filter);
+        state.filter.bands = Object.assign({ safe: true, fit: true, reach: true, risk: false }, saved.filter.bands || {});
+      }
+      if (Array.isArray(saved.rows)) state.rows = saved.rows;
+    }
+  } catch (e) { /* 저장소를 못 쓰면 예시 값 그대로 */ }
+
+  var saveTimer = null;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({
+          scale: state.scale, grades: state.grades, edited: state.edited, reflect: state.reflect,
+          hak: state.hak, filter: state.filter, calcScale: state.calcScale, rows: state.rows
+        }));
+      } catch (e) { /* 무시 */ }
+    }, 250);
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function f2(x) { return (Math.round(x * 100) / 100).toFixed(2); }
+  function maxOf(scale) { return scale === 9 ? 9 : 5; }
+
+  function parseGrade(str, scale) {
+    if (str == null) return null;
+    var s = String(str).trim().replace(',', '.');
+    if (s === '') return null;
+    var v = Number(s);
+    if (!isFinite(v) || v < 1 || v > maxOf(scale)) return NaN;
+    return v;
+  }
+
+  function setPressed(group, attr, value) {
+    group.querySelectorAll('button[' + attr + ']').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute(attr) === String(value)));
+    });
+  }
+
+  /* ---------- 내 성적 ---------- */
+  var gInputs = { all: $('gAll'), hum: $('gHum'), sci: $('gSci') };
+
+  function readGrades() {
+    var out = {}, bad = false;
+    Object.keys(gInputs).forEach(function (k) {
+      var v = parseGrade(state.grades[k], state.scale);
+      gInputs[k].setAttribute('aria-invalid', String(v !== null && isNaN(v)));
+      if (v !== null && isNaN(v)) { bad = true; v = null; }
+      out[k] = v;
+    });
+    if (out.all == null) {
+      var parts = [out.hum, out.sci].filter(function (v) { return v != null; });
+      if (parts.length) out.all = parts.reduce(function (a, b) { return a + b; }, 0) / parts.length;
+    }
+    if (out.all == null) return { ok: false, bad: bad };
+    var g = { all: out.all, hum: out.hum != null ? out.hum : out.all, sci: out.sci != null ? out.sci : out.all };
+    return {
+      ok: true, bad: bad, g: g,
+      z: { all: M.toZ(g.all, state.scale), hum: M.toZ(g.hum, state.scale), sci: M.toZ(g.sci, state.scale) }
+    };
+  }
+
+  function inScale(value, z, scale) {
+    // 입력한 등급제와 같으면 입력값 그대로, 다르면 환산값
+    return scale === state.scale ? value : M.fromZ(z, scale);
+  }
+
+  function renderGradeInputs() {
+    Object.keys(gInputs).forEach(function (k) {
+      if (document.activeElement !== gInputs[k]) gInputs[k].value = state.grades[k];
+    });
+    setPressed($('scaleSeg'), 'data-scale', state.scale);
+    $('rangeHint').textContent = '평균 등급을 1.00~' + maxOf(state.scale) + '.00 사이로 넣으세요. 국영수사·국영수과를 비워 두면 전과목 값을 씁니다.';
+    $('exampleNote').hidden = state.edited;
+  }
+
+  function renderConvLine(r) {
+    var line = $('convLine');
+    if (!r.ok) { line.textContent = r.bad ? '범위를 벗어난 값이 있습니다. 1.00~' + maxOf(state.scale) + '.00 사이로 넣어 주세요.' : '전과목 평균을 넣으면 결과가 나옵니다.'; return; }
+    var other = state.scale === 5 ? 9 : 5;
+    var parts = [['전과목', 'all'], ['국영수사', 'hum'], ['국영수과', 'sci']].map(function (p) {
+      return p[0] + ' <b>' + f2(M.fromZ(r.z[p[1]], other)) + '</b>';
+    });
+    line.innerHTML = other + '등급제로 환산하면 ' + parts.join(' · ');
+  }
+
+  /* ---------- 학과 목록 ---------- */
+  function hakAdjust(d) {
+    var career = state.hak.career;
+    if (state.hak.interest !== 'any' && state.hak.interest !== d.field) career = '하';
+    return HAK_ADJ.acad[state.hak.acad] + HAK_ADJ.career[career] + HAK_ADJ.comm[state.hak.comm];
+  }
+
+  function compute(kind, r) {
+    var out = [];
+    D.departments.forEach(function (d) {
+      if (d.z[kind] == null) return;
+      var key, sz;
+      if (kind === 'gyogwa') {
+        key = state.reflect === 'all' || d.track === 'a' ? 'all' : (d.track === 'h' ? 'hum' : 'sci');
+        sz = r.z[key];
+      } else {
+        key = 'all';
+        sz = r.z.all + hakAdjust(d);
+      }
+      var p = M.chance(sz, d.z[kind], kind);
+      out.push({ d: d, key: key, p: p, band: M.band(p) });
+    });
+    return out;
+  }
+
+  function matches(item) {
+    var f = state.filter, d = item.d;
+    if (f.group && d.group !== f.group) return false;
+    if (f.field && d.field !== f.field) return false;
+    if (f.type && d.type !== f.type) return false;
+    if (f.q) {
+      var q = f.q.replace(/\s+/g, '').toLowerCase();
+      var hay = (d.uni + d.name).replace(/\s+/g, '').toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }
+
+  function sortItems(items, kind) {
+    var s = state.filter.sort;
+    items.sort(function (a, b) {
+      if (s === 'chance') return b.p - a.p || a.d.z[kind] - b.d.z[kind];
+      if (s === 'chanceAsc') return a.p - b.p || a.d.z[kind] - b.d.z[kind];
+      if (s === 'name') return a.d.uni.localeCompare(b.d.uni, 'ko') || a.d.z[kind] - b.d.z[kind];
+      return a.d.z[kind] - b.d.z[kind] || b.p - a.p;
+    });
+    return items;
+  }
+
+  function rowHTML(item, kind, r) {
+    var d = item.d, show = state.filter.show;
+    var cut = show === 9 ? d.cut9[kind] : d.cut5[kind];
+    var mine = inScale(r.g[item.key], r.z[item.key], show);
+    var meNote = KEY_LABEL[item.key];
+    var cutNote = show === 9 ? '9등급 환산' : '5등급';
+    return '<li class="row band-' + item.band + '">' +
+      '<div class="r-main"><div class="r-uni">' + esc(d.uni) + ' <small>' + esc(d.region) + ' · ' + esc(d.type) + '</small></div>' +
+      '<div class="r-dept">' + esc(d.name) + ' <span class="tag">' + esc(d.field) + '</span></div></div>' +
+      '<div class="r-cut"><span class="lbl">예상 합격선 (' + cutNote + ')</span><b>' + f2(cut) + '</b></div>' +
+      '<div class="r-me"><span class="lbl">내 성적</span><b>' + f2(mine) + '</b><small>' + meNote + '</small></div>' +
+      '<div class="r-chance"><div class="bar"><i style="width:' + item.p + '%"></i>' +
+      '<span class="tick" style="left:35%"></span><span class="tick" style="left:60%"></span><span class="tick" style="left:80%"></span></div>' +
+      '<span class="pct">' + item.p + '<small>%</small></span></div>' +
+      '<div class="r-band"><span class="chip">' + BAND_LABEL[item.band] + '</span></div>' +
+      '</li>';
+  }
+
+  var VIEW_COPY = {
+    gyogwa: {
+      eyebrow: '수시 · 학생부교과전형',
+      title: '교과로 갈 수 있는 학과',
+      desc: '내신 등급이 당락을 거의 결정하는 전형입니다. 합격선과 0.1등급만 달라도 가능성이 크게 바뀝니다.'
+    },
+    hakjong: {
+      eyebrow: '수시 · 학생부종합전형',
+      title: '학종으로 갈 수 있는 학과',
+      desc: '성적과 함께 세특과 활동 내용을 봅니다. 같은 성적이라도 학생부 평가에 따라 결과가 달라지고 교과보다 가능성이 완만하게 움직입니다.'
+    },
+    convert: {
+      eyebrow: '5등급제 ↔ 9등급제',
+      title: '등급 변환',
+      desc: '2025학년도 고1부터 내신이 5등급제로 바뀌었습니다. 지금까지의 입시 결과는 모두 9등급제라서 비교하려면 환산이 필요합니다. 한쪽에 평균 등급을 넣으면 다른 쪽이 바로 바뀝니다.'
+    }
+  };
+
+  function renderList(r) {
+    var kind = state.view;
+    $('headCut').textContent = '예상 합격선 (' + (state.filter.show === 9 ? '9등급 환산' : '5등급') + ')';
+    setPressed($('showSeg'), 'data-show', state.filter.show);
+
+    var empty = $('empty'), wrap = $('listWrap');
+    if (!r.ok) {
+      wrap.hidden = true; empty.hidden = false;
+      empty.textContent = r.bad ? '입력한 등급이 범위를 벗어났습니다. 왼쪽 내 성적을 고쳐 주세요.' : '왼쪽 내 성적에 전과목 평균 등급을 넣으면 학과 목록이 나옵니다.';
+      $('resultCount').textContent = ''; $('resultBasis').textContent = '';
+      document.querySelectorAll('.band-btn .b-count').forEach(function (el) { el.innerHTML = '0'; });
+      return;
+    }
+
+    var all = compute(kind, r).filter(matches);
+    var counts = { safe: 0, fit: 0, reach: 0, risk: 0 };
+    all.forEach(function (it) { counts[it.band]++; });
+    document.querySelectorAll('.band-btn').forEach(function (btn) {
+      var b = btn.getAttribute('data-band');
+      btn.setAttribute('aria-pressed', String(!!state.filter.bands[b]));
+      btn.querySelector('.b-count').innerHTML = counts[b] + '<small>개</small>';
+    });
+
+    var items = sortItems(all.filter(function (it) { return state.filter.bands[it.band]; }), kind);
+    var shown = items.slice(0, state.shown);
+    $('list').innerHTML = shown.map(function (it) { return rowHTML(it, kind, r); }).join('');
+    $('resultCount').innerHTML = '조건에 맞는 학과 <b>' + items.length.toLocaleString('ko-KR') + '</b>개' +
+      (items.length > shown.length ? ' 중 ' + shown.length + '개 표시' : '');
+    $('resultBasis').textContent = kind === 'gyogwa'
+      ? (state.reflect === 'all' ? '전과목 평균으로 비교' : '계열별 반영 과목 평균으로 비교')
+      : '전과목 평균 + 학생부 평가 반영';
+    $('moreBtn').hidden = items.length <= shown.length;
+    $('moreBtn').textContent = Math.min(PAGE, items.length - shown.length) + '개 더 보기';
+
+    if (!items.length) {
+      wrap.hidden = true; empty.hidden = false;
+      var anyBand = Object.keys(state.filter.bands).some(function (b) { return state.filter.bands[b]; });
+      empty.textContent = anyBand ? '조건에 맞는 학과가 없습니다. 검색어나 지역, 계열 조건을 넓혀 보세요.' : '위의 안정·적정·소신·상향 중 하나 이상을 눌러 켜 주세요.';
+    } else {
+      wrap.hidden = false; empty.hidden = true;
+    }
+  }
+
+  /* ---------- 등급 변환 ---------- */
+  function buildStrip() {
+    function bar(el, shares) {
+      el.innerHTML = shares.map(function (s, i) {
+        return '<div style="width:calc(' + s + '% - ' + (2 * (shares.length - 1) / shares.length).toFixed(2) + 'px)">' + (i + 1) + '</div>';
+      }).join('');
+    }
+    function axis(el, cum) {
+      el.innerHTML = cum.map(function (c) { return '<span style="left:' + (c * 100) + '%">' + Math.round(c * 100) + '</span>'; }).join('');
+    }
+    bar($('sbar9'), M.SHARE9);
+    bar($('sbar5'), M.SHARE5);
+    axis($('axis9'), M.CUM9);
+    axis($('axis5'), M.CUM5);
+  }
+
+  function gradeAtPercent(pct, cum) {
+    for (var i = 0; i < cum.length; i++) if (pct <= cum[i] * 100) return i + 1;
+    return cum.length + 1;
+  }
+
+  var convSource = null;
+  function renderConvert(from) {
+    var c5 = $('c5'), c9 = $('c9');
+    var v5 = parseGrade(c5.value, 5), v9 = parseGrade(c9.value, 9);
+    c5.setAttribute('aria-invalid', String(v5 !== null && isNaN(v5)));
+    c9.setAttribute('aria-invalid', String(v9 !== null && isNaN(v9)));
+    var z = null;
+    if (from === 9) {
+      if (v9 != null && !isNaN(v9)) { z = M.toZ(v9, 9); c5.value = f2(M.fromZ(z, 5)); c5.setAttribute('aria-invalid', 'false'); }
+    } else if (v5 != null && !isNaN(v5)) {
+      z = M.toZ(v5, 5); c9.value = f2(M.fromZ(z, 9)); c9.setAttribute('aria-invalid', 'false');
+    }
+    var marker = $('marker');
+    if (z == null) {
+      marker.hidden = true;
+      $('convRank').textContent = '5등급제는 1.00~5.00, 9등급제는 1.00~9.00 사이 값을 넣어 주세요.';
+      return;
+    }
+    var pct = M.topPercent(z);
+    marker.hidden = false;
+    marker.style.left = Math.min(99.6, Math.max(0.4, pct)) + '%';
+    var label = pct < 1 ? '상위 1% 이내' : '상위 약 ' + Math.round(pct) + '%';
+    $('markerLabel').textContent = label;
+    $('convRank').innerHTML = '이 성적은 전체 학생 중 <b>' + label + '</b> 위치로 봅니다.';
+    var g9 = gradeAtPercent(pct, M.CUM9), g5 = gradeAtPercent(pct, M.CUM5);
+    $('sbar9').querySelectorAll('div').forEach(function (el, i) { el.classList.toggle('on', i + 1 === g9); });
+    $('sbar5').querySelectorAll('div').forEach(function (el, i) { el.classList.toggle('on', i + 1 === g5); });
+
+    var cur = parseGrade(c5.value, 5);
+    var near = cur != null && !isNaN(cur) ? Math.round(cur * 10) / 10 : null;
+    $('ctable').querySelectorAll('li').forEach(function (li) {
+      li.classList.toggle('on', near != null && Math.abs(Number(li.getAttribute('data-g')) - near) < 0.001);
+    });
+  }
+
+  function buildTable() {
+    var html = '';
+    for (var i = 10; i <= 50; i++) {
+      var g = i / 10;
+      html += '<li data-g="' + g.toFixed(1) + '"><b>' + g.toFixed(1) + '</b><span>' + f2(M.convert(g, 5, 9)) + '</span></li>';
+    }
+    $('ctable').innerHTML = html;
+  }
+
+  /* ---------- 과목별 계산 ---------- */
+  var SEMS = ['1-1', '1-2', '2-1', '2-2', '3-1', '3-2'];
+  var GROUPS = ['국어', '수학', '영어', '사회', '과학', '기타'];
+
+  function options(list, value) {
+    return list.map(function (v) { return '<option' + (String(v) === String(value) ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('');
+  }
+
+  function renderCalc() {
+    setPressed($('calcScaleSeg'), 'data-scale', state.calcScale);
+    var gradeList = [];
+    for (var g = 1; g <= maxOf(state.calcScale); g++) gradeList.push(g);
+    $('calcRows').innerHTML = state.rows.map(function (r, i) {
+      return '<tr data-i="' + i + '">' +
+        '<td><select data-k="sem" aria-label="학기">' + options(SEMS, r.sem) + '</select></td>' +
+        '<td><select data-k="grp" aria-label="교과">' + options(GROUPS, r.grp) + '</select></td>' +
+        '<td><input data-k="name" value="' + esc(r.name || '') + '" placeholder="과목 이름" aria-label="과목 이름"></td>' +
+        '<td><input data-k="cr" type="number" min="1" max="10" step="1" value="' + esc(r.cr) + '" aria-label="학점"></td>' +
+        '<td><select data-k="gr" aria-label="등급">' + options(gradeList, Math.min(r.gr, maxOf(state.calcScale))) + '</select></td>' +
+        '<td class="del"><button type="button" class="icon-btn" data-del="' + i + '" aria-label="이 과목 삭제">×</button></td>' +
+        '</tr>';
+    }).join('');
+    renderCalcSum();
+  }
+
+  function calcAverages() {
+    function avg(test) {
+      var s = 0, c = 0;
+      state.rows.forEach(function (r) {
+        var cr = Number(r.cr), gr = Number(r.gr);
+        if (!(cr > 0) || !(gr >= 1) || !test(r.grp)) return;
+        s += cr * Math.min(gr, maxOf(state.calcScale)); c += cr;
+      });
+      return c ? { v: s / c, credits: c } : null;
+    }
+    return {
+      all: avg(function () { return true; }),
+      hum: avg(function (g) { return g === '국어' || g === '수학' || g === '영어' || g === '사회'; }),
+      sci: avg(function (g) { return g === '국어' || g === '수학' || g === '영어' || g === '과학'; })
+    };
+  }
+
+  function renderCalcSum() {
+    var a = calcAverages();
+    function show(x) { return x ? f2(x.v) : '–'; }
+    $('calcSum').innerHTML = '전과목<b>' + show(a.all) + '</b> 국영수사<b>' + show(a.hum) + '</b> 국영수과<b>' + show(a.sci) + '</b>' +
+      '<span>총 ' + (a.all ? a.all.credits : 0) + '학점</span>';
+    $('calcApply').disabled = !a.all;
+  }
+
+  function openCalc() {
+    var dlg = $('calcDialog');
+    if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); } else { dlg.setAttribute('open', ''); }
+    renderCalc();
+  }
+  function closeCalc() {
+    var dlg = $('calcDialog');
+    if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open');
+  }
+
+  /* ---------- 화면 전환 ---------- */
+  function currentView() {
+    var h = (location.hash || '').replace('#', '');
+    return h === 'hakjong' || h === 'convert' ? h : 'gyogwa';
+  }
+
+  function render() {
+    state.view = currentView();
+    document.querySelectorAll('.tabs a').forEach(function (a) {
+      if (a.getAttribute('data-view') === state.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    var isConvert = state.view === 'convert';
+    $('viewEyebrow').textContent = VIEW_COPY[state.view].eyebrow;
+    $('viewTitle').textContent = VIEW_COPY[state.view].title;
+    $('viewDesc').textContent = VIEW_COPY[state.view].desc;
+    $('panel').hidden = isConvert;
+    $('layout').classList.toggle('single', isConvert);
+    $('viewList').hidden = isConvert;
+    $('viewConvert').hidden = !isConvert;
+    document.querySelectorAll('[data-for]').forEach(function (el) { el.hidden = el.getAttribute('data-for') !== state.view; });
+
+    renderGradeInputs();
+    var r = readGrades();
+    renderConvLine(r);
+    if (isConvert) return;
+    renderList(r);
+  }
+
+  function initConvertFromGrades() {
+    var r = readGrades();
+    if (r.ok) {
+      $('c5').value = f2(inScale(r.g.all, r.z.all, 5));
+      $('c9').value = f2(inScale(r.g.all, r.z.all, 9));
+    } else {
+      $('c5').value = '2.00';
+      $('c9').value = '';
+    }
+    renderConvert(5);
+  }
+
+  /* ---------- 이벤트 ---------- */
+  var renderTimer = null;
+  function soon() { clearTimeout(renderTimer); renderTimer = setTimeout(render, 120); }
+
+  Object.keys(gInputs).forEach(function (k) {
+    gInputs[k].addEventListener('input', function () {
+      state.grades[k] = gInputs[k].value;
+      state.edited = true; state.shown = PAGE;
+      save(); soon();
+    });
+    gInputs[k].addEventListener('blur', function () {
+      var v = parseGrade(gInputs[k].value, state.scale);
+      if (v != null && !isNaN(v)) { state.grades[k] = f2(v); gInputs[k].value = state.grades[k]; save(); }
+    });
+  });
+
+  $('scaleSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scale]');
+    if (!b) return;
+    var to = Number(b.getAttribute('data-scale'));
+    if (to === state.scale) return;
+    // 같은 학생을 다른 등급제로 다시 적는다
+    Object.keys(state.grades).forEach(function (k) {
+      var v = parseGrade(state.grades[k], state.scale);
+      state.grades[k] = v != null && !isNaN(v) ? f2(M.convert(v, state.scale, to)) : '';
+    });
+    state.scale = to;
+    save(); render();
+  });
+
+  $('reflectSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-reflect]');
+    if (!b) return;
+    state.reflect = b.getAttribute('data-reflect');
+    setPressed($('reflectSeg'), 'data-reflect', state.reflect);
+    state.shown = PAGE; save(); render();
+  });
+
+  document.querySelectorAll('[data-hak]').forEach(function (seg) {
+    var key = seg.getAttribute('data-hak');
+    seg.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-v]');
+      if (!b) return;
+      state.hak[key] = b.getAttribute('data-v');
+      setPressed(seg, 'data-v', state.hak[key]);
+      state.shown = PAGE; save(); render();
+    });
+  });
+  $('interest').addEventListener('change', function () { state.hak.interest = this.value; state.shown = PAGE; save(); render(); });
+
+  $('bands').addEventListener('click', function (e) {
+    var b = e.target.closest('.band-btn');
+    if (!b) return;
+    var k = b.getAttribute('data-band');
+    state.filter.bands[k] = !state.filter.bands[k];
+    state.shown = PAGE; save(); render();
+  });
+
+  function fillSelect(el, list) { el.insertAdjacentHTML('beforeend', list.map(function (v) { return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('')); }
+  fillSelect($('fGroup'), D.regionGroups);
+  fillSelect($('fField'), D.fields);
+  fillSelect($('fType'), D.types);
+
+  $('q').addEventListener('input', function () { state.filter.q = this.value.trim(); state.shown = PAGE; save(); soon(); });
+  [['fGroup', 'group'], ['fField', 'field'], ['fType', 'type'], ['fSort', 'sort']].forEach(function (p) {
+    $(p[0]).addEventListener('change', function () { state.filter[p[1]] = this.value; state.shown = PAGE; save(); render(); });
+  });
+  $('showSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-show]');
+    if (!b) return;
+    state.filter.show = Number(b.getAttribute('data-show'));
+    save(); render();
+  });
+  $('moreBtn').addEventListener('click', function () { state.shown += PAGE; render(); });
+
+  $('c5').addEventListener('input', function () { renderConvert(5); });
+  $('c9').addEventListener('input', function () { renderConvert(9); });
+
+  $('openCalc').addEventListener('click', function () {
+    if (!state.rows.length) state.rows = SAMPLE_ROWS.map(function (r) { return Object.assign({}, r); });
+    openCalc();
+  });
+  $('calcClose').addEventListener('click', closeCalc);
+  $('calcAdd').addEventListener('click', function () {
+    var last = state.rows[state.rows.length - 1];
+    state.rows.push({ sem: last ? last.sem : '1-1', grp: '국어', name: '', cr: 4, gr: Math.min(2, maxOf(state.calcScale)) });
+    renderCalc(); save();
+    var inputs = $('calcRows').querySelectorAll('input[data-k="name"]');
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  });
+  $('calcSample').addEventListener('click', function () {
+    state.rows = SAMPLE_ROWS.map(function (r) { return Object.assign({}, r); });
+    state.calcScale = 5; renderCalc(); save();
+  });
+  $('calcClear').addEventListener('click', function () { state.rows = []; renderCalc(); save(); });
+  $('calcScaleSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-scale]');
+    if (!b) return;
+    state.calcScale = Number(b.getAttribute('data-scale'));
+    renderCalc(); save();
+  });
+  $('calcRows').addEventListener('input', function (e) {
+    var el = e.target, tr = el.closest('tr');
+    if (!tr || !el.getAttribute('data-k')) return;
+    var r = state.rows[Number(tr.getAttribute('data-i'))];
+    var k = el.getAttribute('data-k');
+    r[k] = k === 'cr' || k === 'gr' ? Number(el.value) : el.value;
+    renderCalcSum(); save();
+  });
+  $('calcRows').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-del]');
+    if (!b) return;
+    state.rows.splice(Number(b.getAttribute('data-del')), 1);
+    renderCalc(); save();
+  });
+  $('calcApply').addEventListener('click', function () {
+    var a = calcAverages();
+    if (!a.all) return;
+    ['all', 'hum', 'sci'].forEach(function (k) {
+      state.grades[k] = a[k] ? f2(M.convert(a[k].v, state.calcScale, state.scale)) : '';
+    });
+    state.edited = true; state.shown = PAGE;
+    save(); closeCalc(); render();
+  });
+
+  window.addEventListener('hashchange', function () {
+    state.shown = PAGE;
+    var wasConvert = state.view === 'convert';
+    render();
+    if (state.view === 'convert' && !wasConvert) initConvertFromGrades();
+    window.scrollTo(0, 0);
+  });
+
+  // 처음 화면
+  $('q').value = state.filter.q;
+  $('fGroup').value = state.filter.group;
+  $('fField').value = state.filter.field;
+  $('fType').value = state.filter.type;
+  $('fSort').value = state.filter.sort;
+  $('interest').value = state.hak.interest;
+  setPressed($('reflectSeg'), 'data-reflect', state.reflect);
+  document.querySelectorAll('[data-hak]').forEach(function (seg) { setPressed(seg, 'data-v', state.hak[seg.getAttribute('data-hak')]); });
+  buildStrip();
+  buildTable();
+  render();
+  initConvertFromGrades();
+})();
+</script>
+</body>
+</html>
